@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lume — A Casa das Marés (Modo Escuro)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface antialiased selection:bg-light-surface-variant dark:selection:bg-dark-surface-variant selection:text-light-primary dark:selection:text-dark-primary">
+
+  <!-- Root Mobile Reader Shell -->
+  <div class="min-h-screen w-full flex flex-col justify-between bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface relative">
+
+    <!-- Slim Top Bar -->
+    <header class="sticky top-0 z-20 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <a
+        href="../inicio-biblioteca-dark/InicioDark.html"
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        aria-label="Voltar para biblioteca"
+        class="inline-flex items-center justify-center w-10 h-10 rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container active:bg-light-surface-container-high dark:active:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change shrink-0"
+      >
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <div class="flex flex-col items-center min-w-0 text-center">
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate max-w-full" data-design-text-token="label-md">A Casa das Marés</span>
+        <span id="header-chapter-label" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Cap. 4 · Clara Vasconcelos</span>
+      </div>
+
+      <button
+        id="bookmark-toggle-btn"
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Adicionar marcador nesta página"
+        aria-pressed="false"
+        class="inline-flex items-center justify-center w-10 h-10 rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container active:bg-light-surface-container-high dark:active:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change shrink-0"
+      >
+        <span id="bookmark-toggle-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">bookmark</span>
+      </button>
+    </header>
+
+    <!-- Main Reading Canvas -->
+    <main id="reading-canvas" class="flex-1 px-page-margin py-gutter-lg flex flex-col justify-between gap-gutter-lg">
+      <article aria-label="Conteúdo do livro" class="flex flex-col gap-gutter-md">
+        <header id="chapter-heading-block" class="flex flex-col gap-gutter-xs pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <span id="chapter-eyebrow" class="font-label text-label-md text-light-primary dark:text-dark-primary" data-design-text-token="label-md">Capítulo 4</span>
+          <h1
+            id="chapter-title"
+            data-component-id="typography-display"
+            data-component-type="typography"
+            data-component-variant="display"
+            class="font-headline text-headline-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance"
+            data-design-text-token="headline-lg-mobile"
+          >As águas de março</h1>
+        </header>
+
+        <div id="book-paragraphs" class="flex flex-col gap-gutter-md">
+          <p
+            data-component-id="typography-body"
+            data-component-type="typography"
+            data-component-variant="body"
+            class="font-prose text-prose-md text-light-on-surface dark:text-dark-on-surface text-pretty"
+            data-design-text-token="prose-md"
+          >O cheiro de sal e madeira úmida entrava pela janela entreaberta antes mesmo que o sol tocasse o cais. Maria Helena apoiou os cotovelos no parapeito gasto e observou a maré recuar devagar, deixando à mostra as pedras escuras onde os pescadores amarravam os botes na noite anterior.</p>
+          <p
+            data-component-id="typography-body"
+            data-component-type="typography"
+            data-component-variant="body"
+            class="font-prose text-prose-md text-light-on-surface dark:text-dark-on-surface text-pretty"
+            data-design-text-token="prose-md"
+          >Na mesa da cozinha, o caderno de capa azul permanecia aberto na mesma página desde outubro. Ela nunca tivera coragem de virar a folha, como se o simples gesto pudesse encerrar uma conversa interrompida no meio da tarde.</p>
+          <p
+            data-component-id="typography-body"
+            data-component-type="typography"
+            data-component-variant="body"
+            class="font-prose text-prose-md text-light-on-surface dark:text-dark-on-surface text-pretty"
+            data-design-text-token="prose-md"
+          >Lá fora, um sino distante bateu sete vezes. O vento mudou de direção, trazendo o som abafado das ondas que quebravam no molhe de granito. Era hora de descer até a vila e buscar o pão ainda morno.</p>
+        </div>
+      </article>
+
+      <!-- Subtle Page Turn Controls -->
+      <div class="flex items-center justify-between pt-gutter-sm">
+        <button
+          id="prev-page-btn"
+          data-component-id="button-with-icon"
+          data-component-type="button"
+          data-component-variant="with-icon"
+          type="button"
+          aria-label="Página anterior"
+          class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change"
+        >
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Anterior</span>
+        </button>
+
+        <span id="page-counter-inline" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">p. 68 de 240 · 28%</span>
+
+        <button
+          id="next-page-btn"
+          data-component-id="button-with-icon"
+          data-component-type="button"
+          data-component-variant="with-icon"
+          type="button"
+          aria-label="Próxima página"
+          class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change"
+        >
+          <span class="font-label text-label-md" data-design-text-token="label-md">Próxima</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation + Inline Expandable Font Control -->
+    <footer class="sticky bottom-0 z-20 bg-light-surface-container-low dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant">
+
+      <!-- Inline Expandable Font Size Bar (Hidden by default) -->
+      <section
+        id="font-control-panel"
+        aria-label="Ajuste de tamanho da fonte"
+        hidden
+        class="px-gutter-md py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container"
+      >
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Tamanho do texto</span>
+            <span id="font-size-label" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-sm">Padrão</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button
+              id="font-decrease-btn"
+              data-component-id="button-icon"
+              data-component-type="button"
+              data-component-variant="icon"
+              type="button"
+              aria-label="Diminuir tamanho da fonte"
+              class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change shrink-0"
+            >
+              <span class="font-prose text-body-md" data-design-text-token="body-md">A-</span>
+            </button>
+
+            <label
+              data-component-id="slider-discrete"
+              data-component-type="slider"
+              data-component-variant="discrete"
+              class="flex-1 flex items-center"
+            >
+              <span class="sr-only">Nível do tamanho da fonte</span>
+              <input
+                id="font-size-slider"
+                type="range"
+                min="1"
+                max="3"
+                value="2"
+                step="1"
+                list="font-size-ticks"
+                class="w-full h-1.5 rounded-full appearance-none bg-light-surface-container-highest dark:bg-dark-surface-container-highest accent-light-primary dark:accent-dark-primary cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
+              >
+              <datalist id="font-size-ticks">
+                <option value="1" label="Compacto"></option>
+                <option value="2" label="Padrão"></option>
+                <option value="3" label="Amplo"></option>
+              </datalist>
+            </label>
+
+            <button
+              id="font-increase-btn"
+              data-component-id="button-icon"
+              data-component-type="button"
+              data-component-variant="icon"
+              type="button"
+              aria-label="Aumentar tamanho da fonte"
+              class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change shrink-0"
+            >
+              <span class="font-prose text-title-lg" data-design-text-token="title-lg">A+</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress Scrubber + Slim Action Row -->
+      <div class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-sm">
+        <label
+          data-component-id="slider-continuous"
+          data-component-type="slider"
+          data-component-variant="continuous"
+          class="flex items-center gap-gutter-sm w-full"
+        >
+          <span class="sr-only">Progresso de leitura</span>
+          <input
+            id="progress-slider"
+            type="range"
+            min="1"
+            max="240"
+            value="68"
+            step="1"
+            class="w-full h-1.5 rounded-full appearance-none bg-light-surface-container-highest dark:bg-dark-surface-container-highest accent-light-primary dark:accent-dark-primary cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
+          >
+        </label>
+
+        <nav aria-label="Controles de leitura" class="flex items-center justify-between">
+          <button
+            id="open-toc-btn"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            type="button"
+            class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change"
+          >
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">toc</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Sumário</span>
+          </button>
+
+          <button
+            id="toggle-font-btn"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            type="button"
+            aria-expanded="false"
+            aria-controls="font-control-panel"
+            class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change"
+          >
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">text_fields</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Fonte</span>
+          </button>
+
+          <button
+            id="open-bookmarks-btn"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            type="button"
+            class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-state-change ease-state-change"
+          >
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bookmarks</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Marcadores</span>
+          </button>
+        </nav>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Modal Bottom Sheet for Sumário & Marcadores -->
+  <dialog
+    id="reader-sheet"
+    data-component-id="modal-drawer"
+    data-component-type="modal"
+    data-component-variant="drawer"
+    aria-labelledby="sheet-title"
+    class="m-0 mt-auto mb-0 w-full max-w-full rounded-t-lg border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface p-gutter-md backdrop:bg-light-inverse-surface/40 dark:backdrop:bg-dark-surface-container-lowest/70"
+  >
+    <div class="flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm" role="tablist" aria-label="Navegação do livro">
+          <button
+            id="tab-chapters"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="px-gutter-sm py-gutter-xs rounded bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary font-label text-label-lg transition-colors duration-state-change ease-state-change"
+          >
+            <span data-design-text-token="label-lg">Capítulos</span>
+          </button>
+          <button
+            id="tab-bookmarks"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change ease-state-change"
+          >
+            <span data-design-text-token="label-lg">Marcadores</span>
+          </button>
+        </div>
+
+        <h2 id="sheet-title" class="sr-only">Sumário e Marcadores</h2>
+
+        <button
+          id="close-sheet-btn"
+          type="button"
+          aria-label="Fechar painel"
+          class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change"
+        >
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Chapters Panel -->
+      <nav id="panel-chapters" aria-label="Lista de capítulos" class="max-h-72 overflow-y-auto">
+        <ul
+          id="chapter-list"
+          data-component-id="list-interactive-2"
+          data-component-type="list"
+          data-component-variant="interactive"
+          role="menu"
+          class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container"
+        >
+          <li role="none">
+            <button role="menuitem" type="button" data-page="1" class="chapter-item w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high text-left">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">1. O cais antigo</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">p. 1</span>
+            </button>
+          </li>
+          <li role="none">
+            <button role="menuitem" type="button" data-page="22" class="chapter-item w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high text-left">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">2. Cartas sem selo</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">p. 22</span>
+            </button>
+          </li>
+          <li role="none">
+            <button role="menuitem" type="button" data-page="44" class="chapter-item w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high text-left">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">3. Neblina no canal</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">p. 44</span>
+            </button>
+          </li>
+          <li role="none">
+            <button role="menuitem" type="button" data-page="68" aria-current="true" class="chapter-item w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary text-left">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">4. As águas de março</span>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">p. 68</span>
+            </button>
+          </li>
+          <li role="none">
+            <button role="menuitem" type="button" data-page="96" class="chapter-item w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high text-left">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">5. O farol apagado</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">p. 96</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Bookmarks Panel -->
+      <div id="panel-bookmarks" hidden class="max-h-72 overflow-y-auto">
+        <ul
+          id="bookmark-list"
+          data-component-id="list-trailing-action"
+          data-component-type="list"
+          data-component-variant="with-trailing-action"
+          class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container"
+        >
+        </ul>
+        <p id="bookmarks-empty" hidden class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant py-gutter-lg text-center" data-design-text-token="body-md">
+          Nenhum marcador salvo ainda. Toque no ícone de marcador no topo para salvar esta página.
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const totalPages = 240;
+      let currentPage = 68;
+      let fontLevel = 2; // 1 = body-md, 2 = prose-md, 3 = prose-lg
+      const bookmarks = [
+        { page: 42, chapter: 'Capítulo 2', excerpt: 'As cartas guardadas na gaveta de cedro ainda tinham cheiro de chuva.' }
+      ];
+
+      const chapters = [
+        { start: 1, num: 1, title: 'O cais antigo', text: [
+          'A vila acordava antes dos barcos. Da varanda de telhas gastas, via-se apenas a linha cinzenta onde o rio encontrava o oceano.',
+          'Joaquim ajeitou o casaco de lã e desceu os degraus de pedra contando cada passo, como fazia desde menino quando o nevoeiro cobria o quintal.'
+        ]},
+        { start: 22, num: 2, title: 'Cartas sem selo', text: [
+          'As cartas guardadas na gaveta de cedro ainda tinham cheiro de chuva. Nenhuma delas trazia carimbo do correio, apenas datas escritas a lápis no canto superior.',
+          'Maria Helena leu os três primeiros parágrafos em pé, junto à janela, antes de perceber que a chaleira já havia esfriado sobre o fogão.'
+        ]},
+        { start: 44, num: 3, title: 'Neblina no canal', text: [
+          'Durante três dias seguidos, nenhuma embarcação cruzou a barra. Os sinos da igreja tocavam mais baixo, abafados pela umidade espessa.',
+          'Na oficina do porto, os carpinteiros aproveitavam a pausa forçada para calafetar os cascos de peroba com estopa e breu quente.'
+        ]},
+        { start: 68, num: 4, title: 'As águas de março', text: [
+          'O cheiro de sal e madeira úmida entrava pela janela entreaberta antes mesmo que o sol tocasse o cais. Maria Helena apoiou os cotovelos no parapeito gasto e observou a maré recuar devagar, deixando à mostra as pedras escuras onde os pescadores amarravam os botes na noite anterior.',
+          'Na mesa da cozinha, o caderno de capa azul permanecia aberto na mesma página desde outubro. Ela nunca tivera coragem de virar a folha, como se o simples gesto pudesse encerrar uma conversa interrompida no meio da tarde.',
+          'Lá fora, um sino distante bateu sete vezes. O vento mudou de direção, trazendo o som abafado das ondas que quebravam no molhe de granito. Era hora de descer até a vila e buscar o pão ainda morno.'
+        ]},
+        { start: 96, num: 5, title: 'O farol apagado', text: [
+          'A lanterna no alto da ponta rochosa não girava desde o verão de noventa e dois, mas os moradores continuavam usando a torre branca como referência para medir a distância até a praia.',
+          'Quando o vento sul soprava forte, a porta de ferro rangia como se alguém tentasse abri-la pelo lado de dentro.'
+        ]}
+      ];
+
+      const headerChapterLabel = document.getElementById('header-chapter-label');
+      const chapterEyebrow = document.getElementById('chapter-eyebrow');
+      const chapterTitle = document.getElementById('chapter-title');
+      const bookParagraphs = document.getElementById('book-paragraphs');
+      const pageCounterInline = document.getElementById('page-counter-inline');
+      const progressSlider = document.getElementById('progress-slider');
+      const prevPageBtn = document.getElementById('prev-page-btn');
+      const nextPageBtn = document.getElementById('next-page-btn');
+
+      const bookmarkToggleBtn = document.getElementById('bookmark-toggle-btn');
+      const bookmarkToggleIcon = document.getElementById('bookmark-toggle-icon');
+
+      const fontControlPanel = document.getElementById('font-control-panel');
+      const toggleFontBtn = document.getElementById('toggle-font-btn');
+      const fontSizeSlider = document.getElementById('font-size-slider');
+      const fontDecreaseBtn = document.getElementById('font-decrease-btn');
+      const fontIncreaseBtn = document.getElementById('font-increase-btn');
+      const fontSizeLabel = document.getElementById('font-size-label');
+
+      const readerSheet = document.getElementById('reader-sheet');
+      const openTocBtn = document.getElementById('open-toc-btn');
+      const openBookmarksBtn = document.getElementById('open-bookmarks-btn');
+      const closeSheetBtn = document.getElementById('close-sheet-btn');
+      const tabChapters = document.getElementById('tab-chapters');
+      const tabBookmarks = document.getElementById('tab-bookmarks');
+      const panelChapters = document.getElementById('panel-chapters');
+      const panelBookmarks = document.getElementById('panel-bookmarks');
+      const bookmarkList = document.getElementById('bookmark-list');
+      const bookmarksEmpty = document.getElementById('bookmarks-empty');
+
+      function getChapterForPage(page) {
+        let active = chapters[0];
+        for (const ch of chapters) {
+          if (page >= ch.start) active = ch;
+        }
+        return active;
+      }
+
+      function getFontTokenClass() {
+        if (fontLevel === 1) return { cls: 'text-body-md', token: 'body-md', label: 'Compacto' };
+        if (fontLevel === 3) return { cls: 'text-prose-lg', token: 'prose-lg', label: 'Amplo' };
+        return { cls: 'text-prose-md', token: 'prose-md', label: 'Padrão' };
+      }
+
+      function renderPage() {
+        const ch = getChapterForPage(currentPage);
+        const pct = Math.round((currentPage / totalPages) * 100);
+        const fontCfg = getFontTokenClass();
+
+        headerChapterLabel.textContent = `Cap. ${ch.num} · Clara Vasconcelos`;
+        chapterEyebrow.textContent = `Capítulo ${ch.num}`;
+        chapterTitle.textContent = ch.title;
+        pageCounterInline.textContent = `p. ${currentPage} de ${totalPages} · ${pct}%`;
+        progressSlider.value = String(currentPage);
+
+        bookParagraphs.innerHTML = '';
+        ch.text.forEach((paragraph) => {
+          const p = document.createElement('p');
+          p.setAttribute('data-component-id', 'typography-body');
+          p.setAttribute('data-component-type', 'typography');
+          p.setAttribute('data-component-variant', 'body');
+          p.setAttribute('data-design-text-token', fontCfg.token);
+          p.className = `font-prose ${fontCfg.cls} text-light-on-surface dark:text-dark-on-surface text-pretty`;
+          p.textContent = paragraph;
+          bookParagraphs.appendChild(p);
+        });
+
+        fontSizeLabel.textContent = fontCfg.label;
+        fontSizeSlider.value = String(fontLevel);
+
+        const isBookmarked = bookmarks.some((b) => b.page === currentPage);
+        bookmarkToggleBtn.setAttribute('aria-pressed', isBookmarked ? 'true' : 'false');
+        if (isBookmarked) {
+          bookmarkToggleBtn.classList.add('bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-primary', 'dark:text-dark-primary');
+          bookmarkToggleBtn.classList.remove('text-light-on-surface', 'dark:text-dark-on-surface');
+          bookmarkToggleIcon.style.fontVariationSettings = "'FILL' 1";
+        } else {
+          bookmarkToggleBtn.classList.remove('bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-primary', 'dark:text-dark-primary');
+          bookmarkToggleBtn.classList.add('text-light-on-surface', 'dark:text-dark-on-surface');
+          bookmarkToggleIcon.style.fontVariationSettings = "'FILL' 0";
+        }
+
+        document.querySelectorAll('.chapter-item').forEach((btn) => {
+          const chPage = Number(btn.getAttribute('data-page'));
+          const isCurrent = chPage === ch.start;
+          if (isCurrent) {
+            btn.setAttribute('aria-current', 'true');
+            btn.classList.add('bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-primary', 'dark:text-dark-primary');
+            btn.classList.remove('text-light-on-surface', 'dark:text-dark-on-surface', 'hover:bg-light-surface-container-low', 'dark:hover:bg-dark-surface-container-high');
+          } else {
+            btn.removeAttribute('aria-current');
+            btn.classList.remove('bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-primary', 'dark:text-dark-primary');
+            btn.classList.add('text-light-on-surface', 'dark:text-dark-on-surface', 'hover:bg-light-surface-container-low', 'dark:hover:bg-dark-surface-container-high');
+          }
+        });
+      }
+
+      function renderBookmarks() {
+        bookmarkList.innerHTML = '';
+        if (bookmarks.length === 0) {
+          bookmarkList.hidden = true;
+          bookmarksEmpty.hidden = false;
+          return;
+        }
+        bookmarkList.hidden = false;
+        bookmarksEmpty.hidden = true;
+
+        bookmarks.forEach((bm) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm';
+
+          const jumpBtn = document.createElement('button');
+          jumpBtn.type = 'button';
+          jumpBtn.className = 'flex flex-col gap-gutter-xs min-w-0 text-left flex-1';
+          jumpBtn.innerHTML = `
+            <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Página ${bm.page} · ${bm.chapter}</span>
+            <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" data-design-text-token="body-md">${bm.excerpt}</span>
+          `;
+          jumpBtn.addEventListener('click', () => {
+            currentPage = bm.page;
+            renderPage();
+            readerSheet.close();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', `Remover marcador da página ${bm.page}`);
+          delBtn.className = 'inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-error dark:hover:text-dark-error transition-colors duration-state-change ease-state-change shrink-0';
+          delBtn.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete</span>';
+          delBtn.addEventListener('click', () => {
+            const idx = bookmarks.findIndex((item) => item.page === bm.page);
+            if (idx !== -1) bookmarks.splice(idx, 1);
+            renderBookmarks();
+            renderPage();
+          });
+
+          li.appendChild(jumpBtn);
+          li.appendChild(delBtn);
+          bookmarkList.appendChild(li);
+        });
+      }
+
+      function switchSheetTab(tab) {
+        const showChapters = tab === 'chapters';
+        tabChapters.setAttribute('aria-selected', showChapters ? 'true' : 'false');
+        tabBookmarks.setAttribute('aria-selected', !showChapters ? 'true' : 'false');
+        panelChapters.hidden = !showChapters;
+        panelBookmarks.hidden = showChapters;
+
+        if (showChapters) {
+          tabChapters.classList.add('bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-primary', 'dark:text-dark-primary');
+          tabChapters.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant', 'hover:bg-light-surface-container', 'dark:hover:bg-dark-surface-container');
+          tabBookmarks.classList.remove('bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-primary', 'dark:text-dark-primary');
+          tabBookmarks.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant', 'hover:bg-light-surface-container', 'dark:hover:bg-dark-surface-container');
+        } else {
+          tabBookmarks.classList.add('bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-primary', 'dark:text-dark-primary');
+          tabBookmarks.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant', 'hover:bg-light-surface-container', 'dark:hover:bg-dark-surface-container');
+          tabChapters.classList.remove('bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-primary', 'dark:text-dark-primary');
+          tabChapters.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant', 'hover:bg-light-surface-container', 'dark:hover:bg-dark-surface-container');
+          renderBookmarks();
+        }
+      }
+
+      prevPageBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage -= 1;
+          renderPage();
+        }
+      });
+
+      nextPageBtn.addEventListener('click', () => {
+        if (currentPage < totalPages) {
+          currentPage += 1;
+          renderPage();
+        }
+      });
+
+      progressSlider.addEventListener('input', (e) => {
+        currentPage = Number(e.target.value);
+        renderPage();
+      });
+
+      bookmarkToggleBtn.addEventListener('click', () => {
+        const idx = bookmarks.findIndex((b) => b.page === currentPage);
+        if (idx !== -1) {
+          bookmarks.splice(idx, 1);
+        } else {
+          const ch = getChapterForPage(currentPage);
+          bookmarks.push({
+            page: currentPage,
+            chapter: `Capítulo ${ch.num}`,
+            excerpt: ch.text[0].slice(0, 72) + '...'
+          });
+        }
+        renderPage();
+      });
+
+      toggleFontBtn.addEventListener('click', () => {
+        const isHidden = fontControlPanel.hidden;
+        fontControlPanel.hidden = !isHidden;
+        toggleFontBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      });
+
+      fontSizeSlider.addEventListener('input', (e) => {
+        fontLevel = Number(e.target.value);
+        renderPage();
+      });
+
+      fontDecreaseBtn.addEventListener('click', () => {
+        if (fontLevel > 1) {
+          fontLevel -= 1;
+          renderPage();
+        }
+      });
+
+      fontIncreaseBtn.addEventListener('click', () => {
+        if (fontLevel < 3) {
+          fontLevel += 1;
+          renderPage();
+        }
+      });
+
+      openTocBtn.addEventListener('click', () => {
+        switchSheetTab('chapters');
+        readerSheet.showModal();
+      });
+
+      openBookmarksBtn.addEventListener('click', () => {
+        switchSheetTab('bookmarks');
+        readerSheet.showModal();
+      });
+
+      closeSheetBtn.addEventListener('click', () => {
+        readerSheet.close();
+      });
+
+      tabChapters.addEventListener('click', () => switchSheetTab('chapters'));
+      tabBookmarks.addEventListener('click', () => switchSheetTab('bookmarks'));
+
+      document.querySelectorAll('.chapter-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentPage = Number(btn.getAttribute('data-page'));
+          renderPage();
+          readerSheet.close();
+        });
+      });
+
+      renderPage();
+    })();
+  </script>
+</body>
+</html>

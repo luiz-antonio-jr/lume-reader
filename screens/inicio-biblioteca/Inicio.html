@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lume — Abrir EPUB</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface antialiased selection:bg-light-surface-variant selection:text-light-primary">
+
+  <!-- Root Mobile Shell -->
+  <div class="min-h-screen w-full flex flex-col bg-light-surface text-light-on-surface">
+
+    <!-- Minimal Header -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-baseline justify-between gap-gutter-md">
+      <span
+        data-component-id="typography-display"
+        data-component-type="typography"
+        data-component-variant="display"
+        class="font-headline text-headline-md text-light-on-surface"
+        data-design-text-token="headline-md"
+      >Lume</span>
+      <span
+        data-component-id="typography-label"
+        data-component-type="typography"
+        data-component-variant="label"
+        class="font-label text-label-md text-light-on-surface-variant"
+        data-design-text-token="label-md"
+      >Leitor de EPUB</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Primary File Picker Section -->
+      <section aria-labelledby="open-epub-heading" class="flex flex-col gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
+        <div class="w-11 h-11 rounded bg-light-surface-variant text-light-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">folder_open</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1
+            id="open-epub-heading"
+            data-component-id="typography-display"
+            data-component-type="typography"
+            data-component-variant="display"
+            class="font-headline text-headline-lg-mobile text-light-on-surface text-balance"
+            data-design-text-token="headline-lg-mobile"
+          >Abrir um livro do celular</h1>
+          <p
+            data-component-id="typography-ui-body"
+            data-component-type="typography"
+            data-component-variant="body"
+            class="font-body text-body-md text-light-on-surface-variant text-pretty"
+            data-design-text-token="body-md"
+          >Escolha um arquivo .epub salvo no aparelho para começar a ler na hora.</p>
+        </div>
+
+        <input
+          id="epub-file-input"
+          type="file"
+          accept=".epub,application/epub+zip"
+          class="sr-only"
+        >
+
+        <button
+          id="pick-epub-btn"
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change"
+        >
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Buscar arquivo EPUB</span>
+        </button>
+
+        <p
+          id="file-feedback"
+          hidden
+          class="font-label text-label-md text-light-primary"
+          data-design-text-token="label-md"
+        ></p>
+      </section>
+
+      <!-- Recent Books Section -->
+      <section aria-labelledby="recent-books-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2
+            id="recent-books-heading"
+            data-component-id="typography-label"
+            data-component-type="typography"
+            data-component-variant="label"
+            class="font-label text-label-md text-light-on-surface-variant"
+            data-design-text-token="label-md"
+          >Abertos recentemente</h2>
+          <span
+            id="recent-count"
+            class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums"
+            data-design-text-token="mono-sm"
+          >2 arquivos</span>
+        </div>
+
+        <ul
+          id="recent-books-list"
+          data-component-id="list-interactive-2"
+          data-component-type="list"
+          data-component-variant="interactive"
+          class="divide-y divide-light-outline-variant rounded border border-light-outline-variant bg-light-surface-container-lowest"
+        >
+          <li>
+            <a
+              href="../leitor-epub/LeitorEpub.html"
+              class="w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+            >
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">A Casa das Marés</span>
+                <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">Clara Vasconcelos · Cap. 4</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">28%</span>
+                <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+              </div>
+            </a>
+          </li>
+          <li>
+            <a
+              href="../leitor-epub/LeitorEpub.html"
+              class="w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+            >
+              <div class="flex flex-col gap-gutter-xs min-w-0">
+                <span class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">Cartografias do Silêncio</span>
+                <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">Henrique Moura · Cap. 1</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">6%</span>
+                <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const fileInput = document.getElementById('epub-file-input');
+      const pickBtn = document.getElementById('pick-epub-btn');
+      const feedback = document.getElementById('file-feedback');
+      const recentList = document.getElementById('recent-books-list');
+      const recentCount = document.getElementById('recent-count');
+
+      pickBtn.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const cleanTitle = file.name.replace(/\.epub$/i, '');
+        feedback.textContent = `Arquivo selecionado: ${file.name}`;
+        feedback.hidden = false;
+
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <a
+            href="../leitor-epub/LeitorEpub.html"
+            class="w-full flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-md bg-light-surface-variant/40 hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change"
+          >
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <span class="font-headline text-title-lg text-light-on-surface truncate" data-design-text-token="title-lg">${cleanTitle}</span>
+              <span class="font-body text-body-md text-light-on-surface-variant truncate" data-design-text-token="body-md">Arquivo local · Pronto para ler</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">Novo</span>
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </div>
+          </a>
+        `;
+        recentList.prepend(li);
+        const count = recentList.querySelectorAll('li').length;
+        recentCount.textContent = `${count} arquivos`;
+      });
+    })();
+  </script>
+</body>
+</html>
