@@ -13,17 +13,19 @@ import {
   type ThemeMode,
 } from '@/domain/entities/reader-preferences';
 import {
-  darkColors,
-  lightColors,
+  colorPalettes,
+  highlightPalettes,
   motion,
   radius,
   spacing,
   typography,
+  type HighlightPalette,
   type LumeColors,
 } from './tokens';
 
 export interface ThemeContextValue {
   readonly colors: LumeColors;
+  readonly highlightColors: HighlightPalette;
   readonly isDark: boolean;
   readonly colorScheme: ResolvedColorScheme;
   readonly themeMode: ThemeMode;
@@ -59,10 +61,10 @@ export function ThemeProvider({
 
   const value = useMemo<ThemeContextValue>(() => {
     const colorScheme = resolveColorScheme(themeMode, deviceScheme);
-    const isDark = colorScheme === 'dark';
     return {
-      colors: isDark ? darkColors : lightColors,
-      isDark,
+      colors: colorPalettes[colorScheme],
+      highlightColors: highlightPalettes[colorScheme],
+      isDark: colorScheme === 'dark',
       colorScheme,
       themeMode,
       setThemeMode,

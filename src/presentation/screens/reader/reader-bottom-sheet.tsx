@@ -1,19 +1,14 @@
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Bookmark } from '@/domain/entities/bookmark';
 import type { Chapter } from '@/domain/entities/chapter';
+import type { Highlight } from '@/domain/entities/highlight';
 import { LumeButton } from '@/presentation/components/lume-button';
 import { LumeText } from '@/presentation/components/lume-text';
 import { useTheme } from '@/presentation/theme/theme-context';
 
-export type ReaderSheetTab = 'chapters' | 'bookmarks';
+export type ReaderSheetTab = 'chapters' | 'bookmarks' | 'highlights';
 
 export interface ReaderBottomSheetProps {
   readonly visible: boolean;
@@ -21,12 +16,21 @@ export interface ReaderBottomSheetProps {
   readonly chapters: readonly Chapter[];
   readonly currentChapterHref: string | null;
   readonly bookmarks: readonly Bookmark[];
+  readonly highlights: readonly Highlight[];
   readonly onChangeTab: (tab: ReaderSheetTab) => void;
   readonly onSelectChapter: (chapter: Chapter) => void;
   readonly onSelectBookmark: (bookmark: Bookmark) => void;
   readonly onDeleteBookmark: (bookmark: Bookmark) => void;
+  readonly onSelectHighlight: (highlight: Highlight) => void;
+  readonly onDeleteHighlight: (highlight: Highlight) => void;
   readonly onClose: () => void;
 }
+
+const SHEET_TABS: readonly { readonly id: ReaderSheetTab; readonly label: string }[] = [
+  { id: 'chapters', label: 'Capítulos' },
+  { id: 'bookmarks', label: 'Marcadores' },
+  { id: 'highlights', label: 'Destaques' },
+];
 
 function isSameChapterHref(a: string | null, b: string): boolean {
   if (!a) {
@@ -43,22 +47,20 @@ export function ReaderBottomSheet({
   chapters,
   currentChapterHref,
   bookmarks,
+  highlights,
   onChangeTab,
   onSelectChapter,
   onSelectBookmark,
   onDeleteBookmark,
+  onSelectHighlight,
+  onDeleteHighlight,
   onClose,
 }: ReaderBottomSheetProps) {
-  const { colors, radius, spacing } = useTheme();
+  const { colors, highlightColors, radius, spacing } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <Pressable style={styles.scrim} onPress={onClose} />
         <View
@@ -85,52 +87,34 @@ export function ReaderBottomSheet({
               },
             ]}
           >
-            <View style={[styles.tabRow, { gap: spacing.sm }]}>
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: activeTab === 'chapters' }}
-                onPress={() => onChangeTab('chapters')}
-                style={[
-                  styles.tabButton,
-                  {
-                    backgroundColor:
-                      activeTab === 'chapters' ? colors.surfaceVariant : 'transparent',
-                    borderRadius: radius.default,
-                    paddingHorizontal: spacing.sm,
-                    paddingVertical: 6,
-                  },
-                ]}
-              >
-                <LumeText
-                  variant="labelLg"
-                  color={activeTab === 'chapters' ? 'primary' : 'onSurfaceVariant'}
-                >
-                  Capítulos
-                </LumeText>
-              </Pressable>
-
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: activeTab === 'bookmarks' }}
-                onPress={() => onChangeTab('bookmarks')}
-                style={[
-                  styles.tabButton,
-                  {
-                    backgroundColor:
-                      activeTab === 'bookmarks' ? colors.surfaceVariant : 'transparent',
-                    borderRadius: radius.default,
-                    paddingHorizontal: spacing.sm,
-                    paddingVertical: 6,
-                  },
-                ]}
-              >
-                <LumeText
-                  variant="labelLg"
-                  color={activeTab === 'bookmarks' ? 'primary' : 'onSurfaceVariant'}
-                >
-                  Marcadores
-                </LumeText>
-              </Pressable>
+            <View style={[styles.tabRow, { gap: spacing.xs }]}>
+              {SHEET_TABS.map((tab) => {
+                const selected = activeTab === tab.id;
+                return (
+                  <Pressable
+                    key={tab.id}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected }}
+                    onPress={() => onChangeTab(tab.id)}
+                    style={[
+                      styles.tabButton,
+                      {
+                        backgroundColor: selected ? colors.surfaceVariant : 'transparent',
+                        borderRadius: radius.default,
+                        paddingHorizontal: spacing.sm,
+                        paddingVertical: 6,
+                      },
+                    ]}
+                  >
+                    <LumeText
+                      variant="labelLg"
+                      color={selected ? 'primary' : 'onSurfaceVariant'}
+                    >
+                      {tab.label}
+                    </LumeText>
+                  </Pressable>
+                );
+              })}
             </View>
 
             <LumeButton
@@ -198,7 +182,9 @@ export function ReaderBottomSheet({
                 </LumeText>
               }
             />
-          ) : (
+          ) : null}
+
+          {activeTab === 'bookmarks' ? (
             <FlatList
               data={bookmarks as Bookmark[]}
               keyExtractor={(item) => item.id}
@@ -264,7 +250,85 @@ export function ReaderBottomSheet({
                 </LumeText>
               }
             />
-          )}
+          ) : null}
+
+          {activeTab === 'highlights' ? (
+            <FlatList
+              data={highlights as Highlight[]}
+              keyExtractor={(item) => item.id}
+              style={styles.list}
+              ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
+              renderItem={({ item }) => {
+                const pair = highlightColors[item.color];
+                return (
+                  <View
+                    style={[
+                      styles.highlightCard,
+                      {
+                        backgroundColor: colors.surfaceContainerLow,
+                        borderColor: colors.outlineVariant,
+                        borderLeftColor: pair.accent,
+                        borderRadius: radius.default,
+                        padding: spacing.md,
+                      },
+                    ]}
+                  >
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => onSelectHighlight(item)}
+                      style={{ flex: 1, gap: spacing.xs }}
+                    >
+                      <View
+                        style={[
+                          styles.highlightQuoteBox,
+                          {
+                            backgroundColor: pair.fill,
+                            borderRadius: radius.sm,
+                            paddingHorizontal: spacing.sm,
+                            paddingVertical: 6,
+                          },
+                        ]}
+                      >
+                        <LumeText variant="bodyMd" color="onSurface" numberOfLines={3}>
+                          {item.text}
+                        </LumeText>
+                      </View>
+                      {item.note ? (
+                        <LumeText variant="bodyMd" color="onSurfaceVariant">
+                          {item.note}
+                        </LumeText>
+                      ) : null}
+                      <LumeText variant="monoSm" color="onSurfaceVariant">
+                        {`${item.chapterTitle} · p. ${item.pageNumber}`}
+                      </LumeText>
+                    </Pressable>
+                    <LumeButton
+                      variant="icon"
+                      accessibilityLabel={`Remover destaque da página ${item.pageNumber}`}
+                      icon={
+                        <MaterialIcons
+                          name="delete-outline"
+                          size={20}
+                          color={colors.onSurfaceVariant}
+                        />
+                      }
+                      onPress={() => onDeleteHighlight(item)}
+                    />
+                  </View>
+                );
+              }}
+              ListEmptyComponent={
+                <LumeText
+                  variant="bodyMd"
+                  color="onSurfaceVariant"
+                  style={{ textAlign: 'center', paddingVertical: spacing.lg }}
+                >
+                  Nenhum destaque ainda. Selecione um trecho do texto para destacar ou adicionar uma
+                  nota.
+                </LumeText>
+              }
+            />
+          ) : null}
         </View>
       </View>
     </Modal>
@@ -281,7 +345,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   sheet: {
-    maxHeight: '65%',
+    maxHeight: '68%',
     borderTopWidth: 1,
   },
   header: {
@@ -293,12 +357,13 @@ const styles = StyleSheet.create({
   tabRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
   },
   tabButton: {
     borderCurve: 'continuous',
   },
   list: {
-    maxHeight: 320,
+    maxHeight: 340,
   },
   chapterItem: {
     flexDirection: 'row',
@@ -313,5 +378,16 @@ const styles = StyleSheet.create({
   bookmarkText: {
     flex: 1,
     gap: 2,
+  },
+  highlightCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    borderWidth: 1,
+    borderLeftWidth: 4,
+    gap: 8,
+    borderCurve: 'continuous',
+  },
+  highlightQuoteBox: {
+    alignSelf: 'stretch',
   },
 });

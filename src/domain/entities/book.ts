@@ -4,6 +4,7 @@ export interface Book {
   readonly author: string;
   readonly fileUri: string;
   readonly fileName: string;
+  readonly coverUri: string | null;
   readonly progressPercent: number;
   readonly currentCfi: string | null;
   readonly currentChapterTitle: string | null;
@@ -13,9 +14,12 @@ export interface Book {
   readonly createdAt: number;
 }
 
+export type BookFilter = 'all' | 'reading' | 'completed';
+
 const EPUB_EXTENSION_REGEX = /\.epub$/i;
 const EPUB_MIME_TYPE = 'application/epub+zip';
 const FALLBACK_BOOK_TITLE = 'Livro sem título';
+const MINUTES_PER_PAGE = 1.2;
 
 export function normalizeBookTitleFromFileName(fileName: string): string {
   const withoutExtension = fileName.trim().replace(EPUB_EXTENSION_REGEX, '');
@@ -45,4 +49,47 @@ export function formatProgressLabel(
     return 'Novo';
   }
   return `${clamped}%`;
+}
+
+function normalizeSearchText(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+export function filterAndSearchBooks(
+  books: readonly Book[],
+  filter: BookFilter,
+  query: string,
+): Book[] {
+  const normalizedQuery = normalizeSearchText(query);
+
+  return books.filter((book) => {
+    if (filter === 'reading' && !(book.progressPercent > 0 && book.progressPercent < 100)) {
+      return false;
+    }
+    if (filter === 'completed' && book.progressPercent < 100) {
+      return false;
+    }
+    if (normalizedQuery.length === 0) {
+      return true;
+    }
+    return (
+      normalizeSearchText(book.title).includes(normalizedQuery) ||
+      normalizeSearchText(book.author).includes(normalizedQuery)
+    );
+  });
+}
+
+export function estimateRemainingMinutes(currentPage: number, totalPages: number): number | null {
+  if (!Number.isFinite(currentPage) || !Number.isFinite(totalPages)) {
+    return null;
+  }
+  if (totalPages <= 1 || currentPage >= totalPages) {
+    return null;
+  }
+  const remainingPages = Math.max(1, totalPages - Math.max(0, currentPage));
+  return Math.max(1, Math.round(remainingPages * MINUTES_PER_PAGE));
 }

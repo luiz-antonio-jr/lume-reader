@@ -8,6 +8,7 @@ interface BookRow {
   author: string;
   file_uri: string;
   file_name: string;
+  cover_uri: string | null;
   progress_percent: number;
   current_cfi: string | null;
   current_chapter_title: string | null;
@@ -24,6 +25,7 @@ function mapBookRow(row: BookRow): Book {
     author: row.author,
     fileUri: row.file_uri,
     fileName: row.file_name,
+    coverUri: row.cover_uri ?? null,
     progressPercent: row.progress_percent,
     currentCfi: row.current_cfi,
     currentChapterTitle: row.current_chapter_title,
@@ -52,15 +54,16 @@ export class SqliteBookRepository implements BookRepository {
   async save(book: Book): Promise<void> {
     await this.db.runAsync(
       `INSERT OR REPLACE INTO books (
-        id, title, author, file_uri, file_name, progress_percent,
+        id, title, author, file_uri, file_name, cover_uri, progress_percent,
         current_cfi, current_chapter_title, current_page, total_pages,
         last_opened_at, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       book.id,
       book.title,
       book.author,
       book.fileUri,
       book.fileName,
+      book.coverUri,
       book.progressPercent,
       book.currentCfi,
       book.currentChapterTitle,

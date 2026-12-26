@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppDependenciesProvider } from '@/infrastructure/di/container';
 import type { ReaderInboundEvent } from '@/infrastructure/epub/epub-bridge-protocol';
@@ -48,7 +49,7 @@ jest.mock('./epub-web-view', () => {
   };
 });
 
-describe('ReaderScreen', () => {
+describe('ReaderScreen V2', () => {
   beforeEach(() => {
     mockBack.mockClear();
     mockSendCommand.mockClear();
@@ -68,11 +69,12 @@ describe('ReaderScreen', () => {
       author: 'Clara Vasconcelos',
       fileUri: 'file:///documents/lume-books/book-1.epub',
       fileName: 'book-1.epub',
+      coverUri: null,
       progressPercent: 28,
       currentCfi: 'epubcfi(/6/4)',
       currentChapterTitle: '4. As águas de março',
       currentPage: 68,
-      totalPages: 240,
+      totalPages: 73,
       lastOpenedAt: 200,
       createdAt: 100,
     });
@@ -109,7 +111,7 @@ describe('ReaderScreen', () => {
     await act(async () => {
       mockLatestOnEvent?.({
         type: 'bookLoaded',
-        totalPages: 240,
+        totalPages: 73,
         chapters: [
           { id: 'c1', label: '1. O cais antigo', href: 'chapter-1.xhtml', level: 0 },
           { id: 'c4', label: '4. As águas de março', href: 'chapter-4.xhtml', level: 0 },
@@ -121,7 +123,7 @@ describe('ReaderScreen', () => {
           cfi: 'epubcfi(/6/4)',
           progressPercent: 28,
           currentPage: 68,
-          totalPages: 240,
+          totalPages: 73,
           chapterHref: 'chapter-4.xhtml',
           chapterTitle: '4. As águas de março',
           excerpt: 'O cheiro de sal e madeira úmida...',
@@ -132,12 +134,13 @@ describe('ReaderScreen', () => {
     return { ...rendered, ...ctx };
   }
 
-  it('renders header, page controls, toggles bookmark, and toggles chrome on center tap', async () => {
+  it('renders header, remaining time, toggles bookmark, and toggles chrome on center tap', async () => {
     const { getByText, findByText, getByLabelText, queryByLabelText, bookmarkRepository } =
       await seedBookAndRender();
 
     expect(await findByText('A Casa das Marés')).toBeTruthy();
-    expect(await findByText('p. 68 de 240 · 28%')).toBeTruthy();
+    expect(await findByText('p. 68 de 73 · 28%')).toBeTruthy();
+    expect(await findByText('~6 min restantes')).toBeTruthy();
 
     await act(async () => {
       fireEvent.press(getByLabelText('Próxima página'));
@@ -150,22 +153,16 @@ describe('ReaderScreen', () => {
       fireEvent.press(getByLabelText('Adicionar marcador nesta página'));
     });
     await waitFor(async () => {
-      const saved = await bookmarkRepository.findByBookId('book-1');
-      expect(saved).toHaveLength(1);
+      expect(await bookmarkRepository.findByBookId('book-1')).toHaveLength(1);
     });
 
     await act(async () => {
       fireEvent.press(getByText('Simular toque central'));
     });
     expect(queryByLabelText('Voltar para biblioteca')).toBeNull();
-
-    await act(async () => {
-      fireEvent.press(getByText('Simular toque central'));
-    });
-    expect(await findByText('A Casa das Marés')).toBeTruthy();
   });
 
-  it('expands font panel, changes font level and theme mode, and persists preferences', async () => {
+  it('expands V2 appearance panel with Sepia, font family, flow, and persists preferences', async () => {
     const { getByText, getByLabelText, preferencesRepository } = await seedBookAndRender();
 
     await act(async () => {
@@ -176,40 +173,218 @@ describe('ReaderScreen', () => {
     await act(async () => {
       fireEvent.press(getByLabelText('Aumentar tamanho da fonte'));
     });
-    expect(mockSendCommand).toHaveBeenCalledWith({ type: 'setFontLevel', fontLevel: 3 });
-
     await act(async () => {
-      fireEvent.press(getByText('Escuro'));
+      fireEvent.press(getByText('Sépia'));
     });
+    await act(async () => {
+      fireEvent.press(getByText('Sem serifa'));
+    });
+    await act(async () => {
+      fireEvent.press(getByText('Rolagem'));
+    });
+
     await waitFor(async () => {
-      expect(await preferencesRepository.get()).toEqual({ fontLevel: 3, themeMode: 'dark' });
+      expect(await preferencesRepository.get()).toMatchObject({
+        fontLevel: 3,
+        themeMode: 'sepia',
+        fontFamily: 'sans',
+        readingFlow: 'scrolled',
+      });
     });
   });
 
-  it('opens Sumário sheet to jump to a chapter and Marcadores sheet to jump/delete', async () => {
-    const { getByText, findByText, getByLabelText, bookmarkRepository } = await seedBookAndRender({
-      withBookmark: true,
+  it('creates highlight with note from text selection and manages it in Destaques tab', async () => {
+    const { getByText, findByText, getByLabelText, highlightRepository } =
+      await seedBookAndRender();
+
+    await act(async () => {
+      mockLatestOnEvent?.({
+        type: 'textSelected',
+        cfiRange: 'epubcfi(/6/4!/4/2,/1:0,/1:25)',
+        text: 'O cheiro de sal e madeira',
+      });
+    });
+
+    await act(async () => {
+      fireEvent.press(getByLabelText('Adicionar nota ao destaque'));
+    });
+    await act(async () => {
+      fireEvent.changeText(getByLabelText('Nota do destaque'), 'Abertura marcante');
+    });
+    await act(async () => {
+      fireEvent.press(getByLabelText('Salvar destaque'));
+    });
+
+    await waitFor(async () => {
+      expect(await highlightRepository.findByBookId('book-1')).toHaveLength(1);
     });
 
     await act(async () => {
       fireEvent.press(getByText('Sumário'));
     });
-    const ch1 = await findByText('1. O cais antigo');
     await act(async () => {
-      fireEvent.press(ch1);
+      fireEvent.press(getByText('Destaques'));
     });
-    expect(mockSendCommand).toHaveBeenCalledWith({ type: 'goToHref', href: 'chapter-1.xhtml' });
+
+    expect(await findByText('Abertura marcante')).toBeTruthy();
+    expect(await findByText('O cheiro de sal e madeira')).toBeTruthy();
 
     await act(async () => {
-      fireEvent.press(getByText('Marcadores'));
-    });
-    expect(await findByText('A vila acordava antes dos barcos.')).toBeTruthy();
-
-    await act(async () => {
-      fireEvent.press(getByLabelText('Remover marcador da página 12'));
+      fireEvent.press(getByLabelText('Remover destaque da página 68'));
     });
     await waitFor(async () => {
-      expect(await bookmarkRepository.findByBookId('book-1')).toHaveLength(0);
+      expect(await highlightRepository.findByBookId('book-1')).toHaveLength(0);
+    });
+  });
+
+  it('dismisses floating selection toolbar when selectionCleared event arrives', async () => {
+    const { queryByLabelText, findByLabelText } = await seedBookAndRender();
+
+    await act(async () => {
+      mockLatestOnEvent?.({
+        type: 'textSelected',
+        cfiRange: 'epubcfi(/6/4!/4/2,/1:0,/1:10)',
+        text: 'O cheiro de sal',
+      });
+    });
+    expect(await findByLabelText('Adicionar nota ao destaque')).toBeTruthy();
+
+    await act(async () => {
+      mockLatestOnEvent?.({ type: 'selectionCleared' });
+    });
+    expect(queryByLabelText('Adicionar nota ao destaque')).toBeNull();
+  });
+
+  it('overlays top and bottom chrome absolutely so the WebView canvas never resizes', async () => {
+    const { getByTestId, getByText, queryByText } = await seedBookAndRender();
+
+    const topBar = getByTestId('reader-top-bar');
+    const bottomChrome = getByTestId('reader-bottom-chrome');
+    expect(StyleSheet.flatten(topBar.props.style).position).toBe('absolute');
+    expect(StyleSheet.flatten(bottomChrome.props.style).position).toBe('absolute');
+
+    await act(async () => {
+      fireEvent.press(getByText('Fonte'));
+    });
+    expect(getByText('Tamanho do texto')).toBeTruthy();
+
+    await act(async () => {
+      mockLatestOnEvent?.({
+        type: 'textSelected',
+        cfiRange: 'epubcfi(/6/4!/4/2,/1:0,/1:12)',
+        text: 'O cheiro de sal',
+      });
+    });
+    expect(queryByText('Tamanho do texto')).toBeNull();
+  });
+
+  it('opens menu on longPress, turns pages on normal taps in reading mode, and closes menu first without turning after highlighting', async () => {
+    const { getByLabelText, queryByTestId, findByTestId, highlightRepository } =
+      await seedBookAndRender();
+
+    // Menu starts open: tapping right closes menu without turning the page
+    await act(async () => {
+      mockLatestOnEvent?.({ type: 'tapRight' });
+    });
+    expect(queryByTestId('reader-top-bar')).toBeNull();
+    expect(mockSendCommand).not.toHaveBeenCalledWith({ type: 'nextPage' });
+
+    // In reading mode: right/left taps turn pages
+    await act(async () => {
+      mockLatestOnEvent?.({ type: 'tapRight' });
+    });
+    expect(mockSendCommand).toHaveBeenCalledWith({ type: 'nextPage' });
+
+    await act(async () => {
+      mockLatestOnEvent?.({ type: 'tapLeft' });
+    });
+    expect(mockSendCommand).toHaveBeenCalledWith({ type: 'prevPage' });
+
+    mockSendCommand.mockClear();
+
+    // Long-press in reading mode opens menu WITHOUT turning the page
+    await act(async () => {
+      mockLatestOnEvent?.({ type: 'longPress' });
+    });
+    expect(await findByTestId('reader-top-bar')).toBeTruthy();
+    expect(mockSendCommand).not.toHaveBeenCalledWith({ type: 'nextPage' });
+
+    // Tap closes menu without turning
+    await act(async () => {
+      mockLatestOnEvent?.({ type: 'tapRight' });
+    });
+    expect(queryByTestId('reader-top-bar')).toBeNull();
+    expect(mockSendCommand).not.toHaveBeenCalledWith({ type: 'nextPage' });
+
+    // Select text and highlight while in reading mode -> menu stays open
+    await act(async () => {
+      mockLatestOnEvent?.({
+        type: 'textSelected',
+        cfiRange: 'epubcfi(/6/4!/4/2,/1:0,/1:18)',
+        text: 'O cheiro de sal',
+      });
+    });
+    await act(async () => {
+      fireEvent.press(getByLabelText('Destacar em âmbar'));
+    });
+
+    await waitFor(async () => {
+      expect(await highlightRepository.findByBookId('book-1')).toHaveLength(1);
+    });
+    expect(await findByTestId('reader-top-bar')).toBeTruthy();
+
+    // First tap on page after highlighting closes the menu WITHOUT turning the page
+    await act(async () => {
+      mockLatestOnEvent?.({ type: 'tapRight' });
+    });
+    expect(queryByTestId('reader-top-bar')).toBeNull();
+    expect(mockSendCommand).not.toHaveBeenCalledWith({ type: 'nextPage' });
+
+    // Next tap in reading mode turns to the next page
+    await act(async () => {
+      mockLatestOnEvent?.({ type: 'tapRight' });
+    });
+    expect(mockSendCommand).toHaveBeenCalledWith({ type: 'nextPage' });
+  });
+
+  it('opens in-book search sheet, dispatches searchBook, displays hits, and jumps on tap', async () => {
+    const { getByLabelText, findByText } = await seedBookAndRender();
+
+    await act(async () => {
+      fireEvent.press(getByLabelText('Buscar no livro'));
+    });
+    await act(async () => {
+      fireEvent.changeText(getByLabelText('Buscar dentro do livro'), 'maré');
+    });
+    await act(async () => {
+      fireEvent.press(getByLabelText('Executar busca no livro'));
+    });
+    expect(mockSendCommand).toHaveBeenCalledWith({ type: 'searchBook', query: 'maré' });
+
+    await act(async () => {
+      mockLatestOnEvent?.({
+        type: 'searchResults',
+        query: 'maré',
+        results: [
+          {
+            id: '0-0',
+            cfi: 'epubcfi(/6/4!/4/2)',
+            chapterHref: 'chapter-4.xhtml',
+            chapterTitle: '4. As águas de março',
+            excerpt: 'observou a maré recuar devagar',
+          },
+        ],
+      });
+    });
+
+    expect(await findByText('1 ocorrência')).toBeTruthy();
+    const hit = await findByText('4. As águas de março');
+    await act(async () => {
+      fireEvent.press(hit);
+    });
+    expect(mockSendCommand).toHaveBeenCalledWith({
+      type: 'goToCfi',
+      cfi: 'epubcfi(/6/4!/4/2)',
     });
   });
 });

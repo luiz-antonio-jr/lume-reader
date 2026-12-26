@@ -15,7 +15,8 @@ The palette pairs a warm ivory paper ground (`#FDF9F3`) with a grounded terracot
 
 - **Primary:** Used sparingly for active bookmark states, chapter progress indicators, and primary sheet actions.
 - **Surfaces:** Warm neutral paper tiers (`surface`, `surface-container-low`, `surface-container`) separate reading canvas from slim control bars and modal sheets without heavy borders.
-- **Mode Polarity:** Light paper mode is the default for daytime reading; dark mode uses a deep warm charcoal (`#141310`) rather than pure black to prevent halation.
+- **Mode Polarity:** Light paper mode is the default for daytime reading; **Sépia** provides a warm aged-paper canvas (`#F1EDE7` / `#F5EFE4`) for extended low-glare reading; dark mode uses a deep warm charcoal (`#141310`) rather than pure black to prevent halation.
+- **Highlights:** Four editorial highlight hues (`amber`, `terracotta`, `olive`, `teal`) each define a soft `fill` background paired with a crisp `accent` side bar across `light`, `sepia`, and `dark` themes, maintaining >= 4.5:1 text contrast.
 
 ```yaml
 colors:
@@ -55,6 +56,24 @@ colors:
     inverse-surface: "#31302D"
     inverse-on-surface: "#F4F0EA"
     inverse-primary: "#FFB59F"
+  sepia:
+    primary: "#8C3316"
+    on-primary: "#FFFFFF"
+    secondary: "#7D480A"
+    on-secondary: "#FFFFFF"
+    background: "#F1EDE7"
+    on-background: "#2D241C"
+    surface: "#F1EDE7"
+    surface-container-lowest: "#F8F4EE"
+    surface-container-low: "#EBE5DC"
+    surface-container: "#E5DDD2"
+    surface-container-high: "#DDD4C7"
+    surface-container-highest: "#D4C9BA"
+    on-surface: "#2D241C"
+    surface-variant: "#F4CFC4"
+    on-surface-variant: "#5F4E42"
+    outline: "#8A7768"
+    outline-variant: "#CFC2B2"
   dark:
     primary: "#FFB59F"
     on-primary: "#5F1600"
@@ -90,6 +109,46 @@ colors:
     inverse-surface: "#E6E2DC"
     inverse-on-surface: "#31302D"
     inverse-primary: "#A33E1E"
+  highlights:
+    light:
+      amber:
+        fill: "#FCECC9"
+        accent: "#B87414"
+      terracotta:
+        fill: "#FBDCD3"
+        accent: "#953414"
+      olive:
+        fill: "#E8EED6"
+        accent: "#5A6B2C"
+      teal:
+        fill: "#D8EEF2"
+        accent: "#005C71"
+    sepia:
+      amber:
+        fill: "#F5DFB5"
+        accent: "#9E5E0B"
+      terracotta:
+        fill: "#F4CFC4"
+        accent: "#8C3316"
+      olive:
+        fill: "#DFDFC2"
+        accent: "#526127"
+      teal:
+        fill: "#CEE2E4"
+        accent: "#0C5A6B"
+    dark:
+      amber:
+        fill: "#3E3019"
+        accent: "#E5A94C"
+      terracotta:
+        fill: "#47271E"
+        accent: "#E88B6E"
+      olive:
+        fill: "#2F351F"
+        accent: "#A8BD6B"
+      teal:
+        fill: "#1B363D"
+        accent: "#6BBFD4"
 ```
 
 ## Typography

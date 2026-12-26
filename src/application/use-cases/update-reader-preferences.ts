@@ -1,5 +1,6 @@
 import {
   DEFAULT_READER_PREFERENCES,
+  clampBrightness,
   clampFontLevel,
   type ReaderPreferences,
 } from '@/domain/entities/reader-preferences';
@@ -13,6 +14,12 @@ export class UpdateReaderPreferencesUseCase {
     const next: ReaderPreferences = {
       fontLevel: patch.fontLevel !== undefined ? clampFontLevel(patch.fontLevel) : current.fontLevel,
       themeMode: patch.themeMode ?? current.themeMode,
+      fontFamily: patch.fontFamily ?? current.fontFamily,
+      lineSpacing: patch.lineSpacing ?? current.lineSpacing,
+      marginLevel: patch.marginLevel ?? current.marginLevel,
+      readingFlow: patch.readingFlow ?? current.readingFlow,
+      brightness:
+        patch.brightness !== undefined ? clampBrightness(patch.brightness) : current.brightness,
     };
     await this.preferencesRepository.save(next);
     return next;

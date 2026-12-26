@@ -1,9 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import type { Book } from '@/domain/entities/book';
+import {
+  filterAndSearchBooks,
+  type Book,
+  type BookFilter,
+} from '@/domain/entities/book';
 import { FileStorageError, InvalidEpubError } from '@/domain/errors/domain-errors';
 import { useAppDependencies } from '@/infrastructure/di/container';
+
+export type LibraryViewMode = 'list' | 'grid';
 
 export function useLibraryScreen() {
   const deps = useAppDependencies();
@@ -13,6 +19,14 @@ export function useLibraryScreen() {
   const [importing, setImporting] = useState(false);
   const [openingSample, setOpeningSample] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filter, setFilter] = useState<BookFilter>('all');
+  const [viewMode, setViewMode] = useState<LibraryViewMode>('list');
+
+  const filteredBooks = useMemo(
+    () => filterAndSearchBooks(books, filter, searchQuery),
+    [books, filter, searchQuery],
+  );
 
   const loadBooks = useCallback(async () => {
     try {
@@ -90,10 +104,17 @@ export function useLibraryScreen() {
 
   return {
     books,
+    filteredBooks,
     loading,
     importing,
     openingSample,
     feedbackError,
+    searchQuery,
+    filter,
+    viewMode,
+    setSearchQuery,
+    setFilter,
+    setViewMode,
     loadBooks,
     handleImportBook,
     handleOpenSampleBook,

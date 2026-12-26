@@ -1,6 +1,12 @@
 import {
   FONT_PRESETS,
+  LINE_SPACING_VALUES,
+  MARGIN_VALUES_PX,
+  type FontFamilyPreference,
   type FontLevel,
+  type LineSpacingLevel,
+  type MarginLevel,
+  type ReadingFlow,
   type ResolvedColorScheme,
 } from '@/domain/entities/reader-preferences';
 import { EPUBJS_SCRIPT, JSZIP_SCRIPT } from './vendor-scripts';
@@ -10,6 +16,10 @@ export interface BuildEpubReaderHtmlOptions {
   readonly initialCfi: string | null;
   readonly colorScheme: ResolvedColorScheme;
   readonly fontLevel: FontLevel;
+  readonly fontFamily?: FontFamilyPreference;
+  readonly lineSpacing?: LineSpacingLevel;
+  readonly marginLevel?: MarginLevel;
+  readonly readingFlow?: ReadingFlow;
 }
 
 const READER_THEMES = {
@@ -19,6 +29,27 @@ const READER_THEMES = {
     accent: '#953414',
     muted: '#57423C',
     rule: '#DEC0B8',
+    selectionBg: '#FBDCD3',
+    highlights: {
+      amber: '#FCECC9',
+      terracotta: '#FBDCD3',
+      olive: '#E8EED6',
+      teal: '#D8EEF2',
+    },
+  },
+  sepia: {
+    background: '#F1EDE7',
+    text: '#2D241C',
+    accent: '#8C3316',
+    muted: '#5F4E42',
+    rule: '#CFC2B2',
+    selectionBg: '#F4CFC4',
+    highlights: {
+      amber: '#F5DFB5',
+      terracotta: '#F4CFC4',
+      olive: '#DFDFC2',
+      teal: '#CEE2E4',
+    },
   },
   dark: {
     background: '#141310',
@@ -26,7 +57,20 @@ const READER_THEMES = {
     accent: '#FFB59F',
     muted: '#DEC0B8',
     rule: '#57423C',
+    selectionBg: '#57423C',
+    highlights: {
+      amber: '#3E3019',
+      terracotta: '#47271E',
+      olive: '#2F351F',
+      teal: '#1B363D',
+    },
   },
+} as const;
+
+const FONT_FAMILY_STACKS = {
+  serif: 'Georgia, "Crimson Pro", "Times New Roman", serif',
+  sans: '-apple-system, BlinkMacSystemFont, "Commissioner", Roboto, sans-serif',
+  dyslexic: 'Verdana, Arial, "Atkinson Hyperlegible", sans-serif',
 } as const;
 
 export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string {
@@ -36,8 +80,15 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
     initialCfi: options.initialCfi,
     colorScheme: options.colorScheme,
     fontLevel: options.fontLevel,
+    fontFamily: options.fontFamily ?? 'serif',
+    lineSpacing: options.lineSpacing ?? 'normal',
+    marginLevel: options.marginLevel ?? 'normal',
+    readingFlow: options.readingFlow ?? 'paginated',
     themes: READER_THEMES,
     fontPresets: FONT_PRESETS,
+    fontFamilyStacks: FONT_FAMILY_STACKS,
+    lineSpacingValues: LINE_SPACING_VALUES,
+    marginValuesPx: MARGIN_VALUES_PX,
   });
 
   return `<!DOCTYPE html>
@@ -54,8 +105,6 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
       overflow: hidden;
       background-color: ${initialTheme.background};
       color: ${initialTheme.text};
-      -webkit-user-select: none;
-      user-select: none;
       touch-action: pan-y;
     }
     #viewer {
@@ -80,9 +129,22 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
       var state = {
         colorScheme: config.colorScheme,
         fontLevel: config.fontLevel,
+        fontFamily: config.fontFamily,
+        lineSpacing: config.lineSpacing,
+        marginLevel: config.marginLevel,
+        readingFlow: config.readingFlow,
+        appliedFlow: config.readingFlow === 'scrolled' ? 'scrolled-doc' : 'paginated',
+        hasActiveSelection: false,
+        lastSelectionKey: '',
         book: null,
         rendition: null,
         chapters: [],
+        highlights: [],
+        renderedHighlightCfis: [],
+        renderedHighlightsSignature: '',
+        touchedHighlightId: null,
+        touchedHighlightAt: 0,
+        lastHighlightHandledAt: 0,
         totalPages: 1,
         locationsReady: false,
       };
@@ -142,26 +204,40 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
       function buildThemeStyles() {
         var palette = config.themes[state.colorScheme] || config.themes.light;
         var preset = config.fontPresets[state.fontLevel] || config.fontPresets[2];
+        var stack = config.fontFamilyStacks[state.fontFamily] || config.fontFamilyStacks.serif;
+        var lineHeight = config.lineSpacingValues[state.lineSpacing] || preset.lineHeight;
+        var marginPx = config.marginValuesPx[state.marginLevel] || 24;
+        var isDyslexic = state.fontFamily === 'dyslexic';
+
         return {
           body: {
             background: palette.background + ' !important',
             color: palette.text + ' !important',
-            'font-family': 'Georgia, "Crimson Pro", "Times New Roman", serif !important',
+            'font-family': stack + ' !important',
             'font-size': preset.fontSizePx + 'px !important',
-            'line-height': String(preset.lineHeight) + ' !important',
-            'padding-top': '20px !important',
-            'padding-bottom': '20px !important',
-            'padding-left': '24px !important',
-            'padding-right': '24px !important',
+            'line-height': String(lineHeight) + ' !important',
+            'letter-spacing': isDyslexic ? '0.03em !important' : '0 !important',
+            'word-spacing': isDyslexic ? '0.08em !important' : 'normal !important',
+            'padding-top': '28px !important',
+            'padding-bottom': '28px !important',
+            'padding-left': marginPx + 'px !important',
+            'padding-right': marginPx + 'px !important',
             margin: '0 !important',
             'box-sizing': 'border-box !important',
+            '-webkit-user-select': 'text !important',
+            'user-select': 'text !important',
+            '-webkit-touch-callout': 'none !important',
+          },
+          '::selection': {
+            background: palette.selectionBg + ' !important',
+            color: palette.text + ' !important',
           },
           'p, li, blockquote, div, span': {
             color: palette.text + ' !important',
           },
           'h1, h2, h3, h4': {
             color: palette.text + ' !important',
-            'font-family': 'Georgia, "Crimson Pro", "Times New Roman", serif !important',
+            'font-family': stack + ' !important',
             'line-height': '1.25 !important',
           },
           a: {
@@ -193,10 +269,90 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
         if (state.rendition) {
           state.rendition.themes.register('lume', buildThemeStyles());
           state.rendition.themes.select('lume');
+          if (typeof state.rendition.flow === 'function') {
+            var targetFlow = state.readingFlow === 'scrolled' ? 'scrolled-doc' : 'paginated';
+            if (targetFlow !== state.appliedFlow) {
+              state.appliedFlow = targetFlow;
+              state.rendition.flow(targetFlow);
+            }
+          }
+          renderHighlights();
         }
       }
 
-      function extractExcerpt(cfi, chapterTitle) {
+      function clearSelectionInContents() {
+        try {
+          state.hasActiveSelection = false;
+          state.lastSelectionKey = '';
+          if (!state.rendition) return;
+          var contents = state.rendition.getContents();
+          if (!contents) return;
+          for (var i = 0; i < contents.length; i++) {
+            var win = contents[i].window;
+            if (win && win.getSelection) {
+              var sel = win.getSelection();
+              if (sel) sel.removeAllRanges();
+            }
+          }
+        } catch (err) {
+          // Ignore selection clearing errors
+        }
+      }
+
+      function renderHighlights() {
+        if (!state.rendition || !state.rendition.annotations) return;
+        try {
+          var sigParts = [state.colorScheme];
+          for (var s = 0; s < state.highlights.length; s++) {
+            var item = state.highlights[s];
+            sigParts.push(item.id + '|' + item.cfiRange + '|' + item.color);
+          }
+          var nextSignature = sigParts.join(';;');
+          if (nextSignature === state.renderedHighlightsSignature) {
+            return;
+          }
+
+          for (var i = 0; i < state.renderedHighlightCfis.length; i++) {
+            state.rendition.annotations.remove(state.renderedHighlightCfis[i], 'highlight');
+          }
+          state.renderedHighlightCfis = [];
+          var palette = config.themes[state.colorScheme] || config.themes.light;
+
+          for (var j = 0; j < state.highlights.length; j++) {
+            (function (hl) {
+              var fill = (palette.highlights && palette.highlights[hl.color]) || palette.highlights.amber;
+              state.rendition.annotations.highlight(
+                hl.cfiRange,
+                { id: hl.id },
+                function (e) {
+                  if (e && e.type === 'touchstart') {
+                    state.touchedHighlightId = hl.id;
+                    state.touchedHighlightAt = Date.now();
+                    return;
+                  }
+                  if (Date.now() - state.lastHighlightHandledAt < 500) {
+                    return;
+                  }
+                  state.lastHighlightHandledAt = Date.now();
+                  post({ type: 'highlightClicked', id: hl.id });
+                },
+                'lume-hl',
+                {
+                  fill: fill,
+                  'fill-opacity': state.colorScheme === 'dark' ? '0.45' : '0.72',
+                  'mix-blend-mode': state.colorScheme === 'dark' ? 'normal' : 'multiply',
+                }
+              );
+              state.renderedHighlightCfis.push(hl.cfiRange);
+            })(state.highlights[j]);
+          }
+          state.renderedHighlightsSignature = nextSignature;
+        } catch (err) {
+          // Ignore annotation errors on unloaded sections
+        }
+      }
+
+      function extractExcerpt(chapterTitle) {
         try {
           if (state.book && state.rendition) {
             var contents = state.rendition.getContents();
@@ -243,7 +399,7 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
         }
 
         var chapterTitle = chapter ? chapter.label : null;
-        var excerpt = extractExcerpt(cfi, chapterTitle);
+        var excerpt = extractExcerpt(chapterTitle);
 
         post({
           type: 'relocated',
@@ -261,29 +417,161 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
 
       function attachTouchGestures(contents) {
         var doc = contents.document;
+        var win = contents.window;
         if (!doc) return;
         var startX = 0;
         var startY = 0;
         var startTime = 0;
+        var hadSelectionOnTouchStart = false;
+        var selectionTimer = null;
+        var lastTouchEndAt = 0;
+        var longPressTimer = null;
+        var longPressTriggered = false;
+        var lastLongPressAt = 0;
+
+        function cancelLongPress() {
+          if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+        }
+
+        function resolveTapZone(touchClientX) {
+          try {
+            var containerEl = document.querySelector('#viewer .epub-container');
+            var viewerEl = document.getElementById('viewer');
+            var viewW =
+              (containerEl && containerEl.clientWidth) ||
+              (viewerEl && viewerEl.clientWidth) ||
+              window.innerWidth ||
+              0;
+            if (!viewW) {
+              return 'tapRight';
+            }
+            var scrollLeft = containerEl ? containerEl.scrollLeft : 0;
+            var localX = touchClientX - scrollLeft;
+            if (localX < 0 || localX > viewW) {
+              localX = ((touchClientX % viewW) + viewW) % viewW;
+            }
+            var ratio = localX / viewW;
+            return ratio < 0.30 ? 'tapLeft' : 'tapRight';
+          } catch (err) {
+            return 'tapRight';
+          }
+        }
+
+        // Suppress native context menu so our floating editorial toolbar handles selection cleanly
+        doc.addEventListener('contextmenu', function (e) {
+          e.preventDefault();
+        });
+
+        doc.addEventListener('selectionchange', function () {
+          if (selectionTimer) {
+            clearTimeout(selectionTimer);
+          }
+          selectionTimer = setTimeout(function () {
+            try {
+              var sel = win && win.getSelection ? win.getSelection() : null;
+              if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+                if (state.hasActiveSelection) {
+                  state.hasActiveSelection = false;
+                  state.lastSelectionKey = '';
+                  post({ type: 'selectionCleared' });
+                }
+                return;
+              }
+              var text = String(sel.toString() || '').replace(/\\s+/g, ' ').trim();
+              if (text.length === 0) {
+                if (state.hasActiveSelection) {
+                  state.hasActiveSelection = false;
+                  state.lastSelectionKey = '';
+                  post({ type: 'selectionCleared' });
+                }
+                return;
+              }
+              var range = sel.getRangeAt(0);
+              var cfiRange = contents.cfiFromRange ? String(contents.cfiFromRange(range)) : '';
+              if (!cfiRange) return;
+              var key = cfiRange + '|' + text;
+              if (key === state.lastSelectionKey) return;
+              state.hasActiveSelection = true;
+              state.lastSelectionKey = key;
+              post({ type: 'textSelected', cfiRange: cfiRange, text: text });
+            } catch (err) {
+              // Ignore transient selection range errors while handles are moving
+            }
+          }, 220);
+        });
 
         doc.addEventListener('touchstart', function (e) {
           if (!e.touches || e.touches.length !== 1) return;
+          cancelLongPress();
+          longPressTriggered = false;
+          if (state.touchedHighlightId && Date.now() - state.touchedHighlightAt > 500) {
+            state.touchedHighlightId = null;
+          }
           startX = e.touches[0].clientX;
           startY = e.touches[0].clientY;
           startTime = Date.now();
+          var sel = win && win.getSelection ? win.getSelection() : null;
+          hadSelectionOnTouchStart = Boolean(
+            state.hasActiveSelection || (sel && sel.rangeCount > 0 && !sel.isCollapsed),
+          );
+          var target = e.target;
+          var isInteractive = Boolean(target && target.closest && target.closest('a, button'));
+          if (!hadSelectionOnTouchStart && !isInteractive) {
+            longPressTimer = setTimeout(function () {
+              longPressTimer = null;
+              longPressTriggered = true;
+              lastLongPressAt = Date.now();
+              post({ type: 'longPress' });
+            }, 450);
+          }
+        }, { passive: true });
+
+        doc.addEventListener('touchmove', function (e) {
+          if (!e.touches || e.touches.length !== 1) {
+            cancelLongPress();
+            return;
+          }
+          var t = e.touches[0];
+          if (Math.abs(t.clientX - startX) > 16 || Math.abs(t.clientY - startY) > 16) {
+            cancelLongPress();
+          }
+        }, { passive: true });
+
+        doc.addEventListener('touchcancel', function () {
+          cancelLongPress();
         }, { passive: true });
 
         doc.addEventListener('touchend', function (e) {
+          cancelLongPress();
           if (!e.changedTouches || e.changedTouches.length !== 1) return;
+          lastTouchEndAt = Date.now();
+          if (longPressTriggered) {
+            longPressTriggered = false;
+            return;
+          }
           var target = e.target;
           if (target && target.closest && target.closest('a, button')) {
             return;
           }
+          var sel = win && win.getSelection ? win.getSelection() : null;
+          if (hadSelectionOnTouchStart || (sel && String(sel.toString()).trim().length > 0)) {
+            return;
+          }
+
           var dx = e.changedTouches[0].clientX - startX;
           var dy = e.changedTouches[0].clientY - startY;
           var elapsed = Date.now() - startTime;
 
-          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5 && elapsed < 700) {
+          if (
+            state.readingFlow === 'paginated' &&
+            Math.abs(dx) > 50 &&
+            Math.abs(dx) > Math.abs(dy) * 1.6 &&
+            elapsed < 450
+          ) {
+            state.touchedHighlightId = null;
             var dir = dx < 0 ? 'next' : 'prev';
             if (state.rendition) {
               if (dir === 'next') state.rendition.next();
@@ -293,10 +581,78 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
             return;
           }
 
-          if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && elapsed < 350) {
-            post({ type: 'tapCenter' });
+          if (Math.abs(dx) < 20 && Math.abs(dy) < 20 && elapsed < 450) {
+            if (state.touchedHighlightId && Date.now() - state.touchedHighlightAt < 500) {
+              var hlId = state.touchedHighlightId;
+              state.touchedHighlightId = null;
+              state.lastHighlightHandledAt = Date.now();
+              post({ type: 'highlightClicked', id: hlId });
+              return;
+            }
+            post({ type: resolveTapZone(e.changedTouches[0].clientX) });
           }
         }, { passive: true });
+
+        doc.addEventListener('click', function (e) {
+          if (Date.now() - lastTouchEndAt < 600 || Date.now() - lastLongPressAt < 800) {
+            return;
+          }
+          var target = e.target;
+          if (target && target.closest && target.closest('a, button')) {
+            return;
+          }
+          var sel = win && win.getSelection ? win.getSelection() : null;
+          if (state.hasActiveSelection || (sel && sel.rangeCount > 0 && !sel.isCollapsed)) {
+            return;
+          }
+          if (Date.now() - state.lastHighlightHandledAt < 500) {
+            return;
+          }
+          post({ type: resolveTapZone(e.clientX) });
+        });
+      }
+
+      function runBookSearch(query) {
+        var q = String(query || '').trim();
+        if (!state.book || q.length < 2) {
+          post({ type: 'searchResults', query: q, results: [] });
+          return;
+        }
+        var spineItems = state.book.spine && state.book.spine.spineItems ? state.book.spine.spineItems : [];
+        var jobs = spineItems.map(function (item) {
+          return item
+            .load(state.book.load.bind(state.book))
+            .then(function () {
+              var found = item.find(q) || [];
+              var ch = findChapterForHref(item.href);
+              var mapped = found.slice(0, 12).map(function (hit, idx) {
+                return {
+                  id: String(item.index || 0) + '-' + idx,
+                  cfi: String(hit.cfi || ''),
+                  chapterHref: item.href ? String(item.href) : null,
+                  chapterTitle: ch ? ch.label : 'Capítulo',
+                  excerpt: String(hit.excerpt || '').replace(/\\s+/g, ' ').trim(),
+                };
+              });
+              item.unload();
+              return mapped;
+            })
+            .catch(function () {
+              return [];
+            });
+        });
+
+        Promise.all(jobs).then(function (groups) {
+          var results = [];
+          for (var i = 0; i < groups.length; i++) {
+            for (var j = 0; j < groups[i].length; j++) {
+              results.push(groups[i][j]);
+              if (results.length >= 40) break;
+            }
+            if (results.length >= 40) break;
+          }
+          post({ type: 'searchResults', query: q, results: results });
+        });
       }
 
       function handleCommand(cmd) {
@@ -330,6 +686,27 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
               state.colorScheme = cmd.colorScheme;
               applyTheme();
               break;
+            case 'applyAppearance':
+              if (cmd.appearance) {
+                state.colorScheme = cmd.appearance.colorScheme;
+                state.fontLevel = cmd.appearance.fontLevel;
+                state.fontFamily = cmd.appearance.fontFamily;
+                state.lineSpacing = cmd.appearance.lineSpacing;
+                state.marginLevel = cmd.appearance.marginLevel;
+                state.readingFlow = cmd.appearance.readingFlow;
+                applyTheme();
+              }
+              break;
+            case 'syncHighlights':
+              state.highlights = Array.isArray(cmd.highlights) ? cmd.highlights : [];
+              renderHighlights();
+              break;
+            case 'searchBook':
+              runBookSearch(cmd.query);
+              break;
+            case 'clearSelection':
+              clearSelectionInContents();
+              break;
           }
         } catch (err) {
           post({ type: 'error', message: String(err && err.message ? err.message : err) });
@@ -347,7 +724,7 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
           var rendition = book.renderTo('viewer', {
             width: '100%',
             height: '100%',
-            flow: 'paginated',
+            flow: state.readingFlow === 'scrolled' ? 'scrolled-doc' : 'paginated',
             spread: 'none',
             allowScriptedContent: false,
           });
@@ -369,6 +746,7 @@ export function buildEpubReaderHtml(options: BuildEpubReaderHtmlOptions): string
               return rendition.display(config.initialCfi || undefined);
             })
             .then(function () {
+              renderHighlights();
               return book.locations.generate(1024);
             })
             .then(function (locs) {

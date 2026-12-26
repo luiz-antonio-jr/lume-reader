@@ -12,6 +12,9 @@ export class RemoveBookUseCase {
     await this.bookRepository.delete(bookId);
     if (existing) {
       await this.fileStorage.delete(existing.fileUri).catch(() => undefined);
+      if (existing.coverUri) {
+        await this.fileStorage.delete(existing.coverUri).catch(() => undefined);
+      }
     }
   }
 }

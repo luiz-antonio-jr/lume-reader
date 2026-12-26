@@ -67,6 +67,7 @@ describe('ImportBookUseCase', () => {
       author: 'Machado de Assis',
       fileUri: 'file:///documents/lume-books/id-1.epub',
       fileName: 'memorias.epub',
+      coverUri: null,
       progressPercent: 0,
       currentCfi: null,
       currentChapterTitle: null,

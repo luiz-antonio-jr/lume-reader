@@ -1,5 +1,6 @@
 import type { Book } from '@/domain/entities/book';
 import type { Bookmark } from '@/domain/entities/bookmark';
+import type { Highlight } from '@/domain/entities/highlight';
 import type { ReaderPreferences } from '@/domain/entities/reader-preferences';
 import type { ClockPort } from '@/domain/ports/clock';
 import type { DocumentPickerPort, PickedDocument } from '@/domain/ports/document-picker';
@@ -8,6 +9,10 @@ import type { FileStoragePort } from '@/domain/ports/file-storage';
 import type { IdGeneratorPort } from '@/domain/ports/id-generator';
 import type { BookProgressUpdate, BookRepository } from '@/domain/repositories/book-repository';
 import type { BookmarkRepository } from '@/domain/repositories/bookmark-repository';
+import type {
+  HighlightRepository,
+  HighlightUpdatePatch,
+} from '@/domain/repositories/highlight-repository';
 import type { PreferencesRepository } from '@/domain/repositories/preferences-repository';
 
 export class InMemoryBookRepository implements BookRepository {
@@ -81,6 +86,36 @@ export class InMemoryBookmarkRepository implements BookmarkRepository {
   }
 }
 
+export class InMemoryHighlightRepository implements HighlightRepository {
+  private readonly items = new Map<string, Highlight>();
+
+  async findByBookId(bookId: string): Promise<Highlight[]> {
+    return Array.from(this.items.values())
+      .filter((item) => item.bookId === bookId)
+      .sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  async save(highlight: Highlight): Promise<void> {
+    this.items.set(highlight.id, { ...highlight });
+  }
+
+  async update(id: string, patch: HighlightUpdatePatch): Promise<void> {
+    const existing = this.items.get(id);
+    if (!existing) {
+      return;
+    }
+    this.items.set(id, {
+      ...existing,
+      note: patch.note !== undefined ? patch.note : existing.note,
+      color: patch.color !== undefined ? patch.color : existing.color,
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    this.items.delete(id);
+  }
+}
+
 export class InMemoryPreferencesRepository implements PreferencesRepository {
   private value: ReaderPreferences | null = null;
 
@@ -105,6 +140,12 @@ export class InMemoryFileStorage implements FileStoragePort {
 
   async writeBase64ToBooksDirectory(base64: string, targetFileName: string): Promise<string> {
     const targetUri = `file:///documents/lume-books/${targetFileName}`;
+    this.files.set(targetUri, base64);
+    return targetUri;
+  }
+
+  async writeBase64Cover(base64: string, targetFileName: string): Promise<string> {
+    const targetUri = `file:///documents/lume-covers/${targetFileName}`;
     this.files.set(targetUri, base64);
     return targetUri;
   }

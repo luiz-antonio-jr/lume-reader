@@ -16,6 +16,7 @@ const makeBook = (overrides: Partial<Book> = {}): Book => ({
   author: 'Autor Teste',
   fileUri: 'file:///documents/lume-books/book-1.epub',
   fileName: 'book-1.epub',
+  coverUri: null,
   progressPercent: 0,
   currentCfi: null,
   currentChapterTitle: null,

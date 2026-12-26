@@ -1,19 +1,24 @@
 import { createContext, useContext, type PropsWithChildren } from 'react';
+import { CreateHighlightUseCase } from '@/application/use-cases/create-highlight';
 import { DeleteBookmarkUseCase } from '@/application/use-cases/delete-bookmark';
+import { DeleteHighlightUseCase } from '@/application/use-cases/delete-highlight';
 import { GetBookUseCase } from '@/application/use-cases/get-book';
 import { GetReaderPreferencesUseCase } from '@/application/use-cases/get-reader-preferences';
 import { ImportBookUseCase } from '@/application/use-cases/import-book';
 import { ListBookmarksUseCase } from '@/application/use-cases/list-bookmarks';
+import { ListHighlightsUseCase } from '@/application/use-cases/list-highlights';
 import { ListRecentBooksUseCase } from '@/application/use-cases/list-recent-books';
 import { OpenSampleBookUseCase } from '@/application/use-cases/open-sample-book';
 import { RemoveBookUseCase } from '@/application/use-cases/remove-book';
 import { SaveReadingProgressUseCase } from '@/application/use-cases/save-reading-progress';
 import { ToggleBookmarkUseCase } from '@/application/use-cases/toggle-bookmark';
+import { UpdateHighlightUseCase } from '@/application/use-cases/update-highlight';
 import { UpdateReaderPreferencesUseCase } from '@/application/use-cases/update-reader-preferences';
 import type { FileStoragePort } from '@/domain/ports/file-storage';
 import { SqliteBookRepository } from '../database/sqlite-book-repository';
 import { SqliteBookmarkRepository } from '../database/sqlite-bookmark-repository';
 import type { SqlDatabaseLike } from '../database/sqlite-client';
+import { SqliteHighlightRepository } from '../database/sqlite-highlight-repository';
 import { SqlitePreferencesRepository } from '../database/sqlite-preferences-repository';
 import { JsZipEpubMetadataParser } from '../epub/jszip-epub-metadata-parser';
 import { SAMPLE_BOOK_FILE_NAME, SAMPLE_BOOK_ID, SAMPLE_EPUB_BASE64 } from '../epub/sample-book-data';
@@ -33,6 +38,10 @@ export interface AppDependencies {
   readonly toggleBookmark: ToggleBookmarkUseCase;
   readonly listBookmarks: ListBookmarksUseCase;
   readonly deleteBookmark: DeleteBookmarkUseCase;
+  readonly createHighlight: CreateHighlightUseCase;
+  readonly listHighlights: ListHighlightsUseCase;
+  readonly updateHighlight: UpdateHighlightUseCase;
+  readonly deleteHighlight: DeleteHighlightUseCase;
   readonly getReaderPreferences: GetReaderPreferencesUseCase;
   readonly updateReaderPreferences: UpdateReaderPreferencesUseCase;
 }
@@ -40,6 +49,7 @@ export interface AppDependencies {
 export function createAppDependencies(db: SqlDatabaseLike): AppDependencies {
   const bookRepository = new SqliteBookRepository(db);
   const bookmarkRepository = new SqliteBookmarkRepository(db);
+  const highlightRepository = new SqliteHighlightRepository(db);
   const preferencesRepository = new SqlitePreferencesRepository(db);
   const fileStorage = new ExpoFileStorage();
   const documentPicker = new ExpoDocumentPickerAdapter();
@@ -73,6 +83,10 @@ export function createAppDependencies(db: SqlDatabaseLike): AppDependencies {
     toggleBookmark: new ToggleBookmarkUseCase(bookmarkRepository, idGenerator, clock),
     listBookmarks: new ListBookmarksUseCase(bookmarkRepository),
     deleteBookmark: new DeleteBookmarkUseCase(bookmarkRepository),
+    createHighlight: new CreateHighlightUseCase(highlightRepository, idGenerator, clock),
+    listHighlights: new ListHighlightsUseCase(highlightRepository),
+    updateHighlight: new UpdateHighlightUseCase(highlightRepository),
+    deleteHighlight: new DeleteHighlightUseCase(highlightRepository),
     getReaderPreferences: new GetReaderPreferencesUseCase(preferencesRepository),
     updateReaderPreferences: new UpdateReaderPreferencesUseCase(preferencesRepository),
   };

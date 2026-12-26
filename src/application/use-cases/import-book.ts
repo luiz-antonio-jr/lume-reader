@@ -32,10 +32,18 @@ export class ImportBookUseCase {
     const id = this.deps.idGenerator.nextId();
     const targetFileName = `${id}.epub`;
     const fileUri = await this.deps.fileStorage.copyToBooksDirectory(picked.uri, targetFileName);
+    let coverUri: string | null = null;
 
     try {
       const base64 = await this.deps.fileStorage.readAsBase64(fileUri);
       const metadata = await this.deps.metadataParser.parseFromBase64(base64, picked.name);
+
+      if (metadata.cover) {
+        coverUri = await this.deps.fileStorage
+          .writeBase64Cover(metadata.cover.base64, `${id}.${metadata.cover.extension}`)
+          .catch(() => null);
+      }
+
       const now = this.deps.clock.now();
 
       const book: Book = {
@@ -44,6 +52,7 @@ export class ImportBookUseCase {
         author: metadata.author,
         fileUri,
         fileName: picked.name,
+        coverUri,
         progressPercent: 0,
         currentCfi: null,
         currentChapterTitle: null,
@@ -57,6 +66,9 @@ export class ImportBookUseCase {
       return book;
     } catch (error) {
       await this.deps.fileStorage.delete(fileUri).catch(() => undefined);
+      if (coverUri) {
+        await this.deps.fileStorage.delete(coverUri).catch(() => undefined);
+      }
       throw error;
     }
   }

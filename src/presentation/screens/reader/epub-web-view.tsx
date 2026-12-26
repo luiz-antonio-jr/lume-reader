@@ -2,7 +2,14 @@ import { forwardRef, useImperativeHandle, useMemo, useRef, type ComponentType, t
 import { StyleSheet } from 'react-native';
 import { WebView, type WebViewProps } from 'react-native-webview';
 import type { WebViewMessageEvent } from 'react-native-webview/lib/WebViewTypes';
-import type { FontLevel, ResolvedColorScheme } from '@/domain/entities/reader-preferences';
+import type {
+  FontFamilyPreference,
+  FontLevel,
+  LineSpacingLevel,
+  MarginLevel,
+  ReadingFlow,
+  ResolvedColorScheme,
+} from '@/domain/entities/reader-preferences';
 import {
   parseReaderInboundEvent,
   serializeReaderCommand,
@@ -29,16 +36,32 @@ export interface EpubWebViewProps {
   readonly initialCfi: string | null;
   readonly initialColorScheme: ResolvedColorScheme;
   readonly initialFontLevel: FontLevel;
+  readonly initialFontFamily: FontFamilyPreference;
+  readonly initialLineSpacing: LineSpacingLevel;
+  readonly initialMarginLevel: MarginLevel;
+  readonly initialReadingFlow: ReadingFlow;
+  readonly readingFlow: ReadingFlow;
   readonly onEvent: (event: ReaderInboundEvent) => void;
 }
 
 export const EpubWebView = forwardRef<EpubWebViewHandle, EpubWebViewProps>(function EpubWebView(
-  { epubBase64, initialCfi, initialColorScheme, initialFontLevel, onEvent },
+  {
+    epubBase64,
+    initialCfi,
+    initialColorScheme,
+    initialFontLevel,
+    initialFontFamily,
+    initialLineSpacing,
+    initialMarginLevel,
+    initialReadingFlow,
+    readingFlow,
+    onEvent,
+  },
   ref,
 ) {
   const webViewRef = useRef<WebViewNativeHandle | null>(null);
 
-  // Build HTML once for the current book load so theme/font updates happen live via injected JS
+  // Build HTML once for the current book load so theme/font/layout updates happen live via injected JS
   const html = useMemo(
     () =>
       buildEpubReaderHtml({
@@ -46,9 +69,18 @@ export const EpubWebView = forwardRef<EpubWebViewHandle, EpubWebViewProps>(funct
         initialCfi,
         colorScheme: initialColorScheme,
         fontLevel: initialFontLevel,
+        fontFamily: initialFontFamily,
+        lineSpacing: initialLineSpacing,
+        marginLevel: initialMarginLevel,
+        readingFlow: initialReadingFlow,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [epubBase64],
+  );
+
+  const source = useMemo(
+    () => ({ html, baseUrl: 'about:blank' }),
+    [html],
   );
 
   useImperativeHandle(ref, () => ({
@@ -68,11 +100,11 @@ export const EpubWebView = forwardRef<EpubWebViewHandle, EpubWebViewProps>(funct
     <NativeWebView
       ref={webViewRef}
       originWhitelist={['*']}
-      source={{ html, baseUrl: 'about:blank' }}
+      source={source}
       javaScriptEnabled
       domStorageEnabled
       allowFileAccess={false}
-      scrollEnabled={false}
+      scrollEnabled={readingFlow === 'scrolled'}
       bounces={false}
       showsHorizontalScrollIndicator={false}
       showsVerticalScrollIndicator={false}

@@ -1,4 +1,6 @@
 import type { TextStyle } from 'react-native';
+import type { HighlightColor } from '@/domain/entities/highlight';
+import type { ResolvedColorScheme } from '@/domain/entities/reader-preferences';
 
 export interface LumeColors {
   readonly accent: string;
@@ -35,6 +37,13 @@ export interface LumeColors {
   readonly inversePrimary: string;
 }
 
+export interface HighlightColorPair {
+  readonly fill: string;
+  readonly accent: string;
+}
+
+export type HighlightPalette = Readonly<Record<HighlightColor, HighlightColorPair>>;
+
 export const lightColors: LumeColors = {
   accent: '#D9822B',
   primary: '#953414',
@@ -67,6 +76,41 @@ export const lightColors: LumeColors = {
   outlineVariant: '#DEC0B8',
   inverseSurface: '#31302D',
   inverseOnSurface: '#F4F0EA',
+  inversePrimary: '#FFB59F',
+};
+
+export const sepiaColors: LumeColors = {
+  accent: '#D9822B',
+  primary: '#8C3316',
+  onPrimary: '#FFFFFF',
+  primaryContainer: '#A8421F',
+  onPrimaryContainer: '#FFEAE5',
+  secondary: '#7D480A',
+  onSecondary: '#FFFFFF',
+  secondaryContainer: '#E6BC85',
+  onSecondaryContainer: '#4E2D05',
+  tertiary: '#0C5A6B',
+  error: '#A62323',
+  onError: '#FFFFFF',
+  errorContainer: '#F8D8D2',
+  onErrorContainer: '#6E1111',
+  background: '#F1EDE7',
+  onBackground: '#2D241C',
+  surface: '#F1EDE7',
+  surfaceDim: '#DDD4C7',
+  surfaceBright: '#F8F4EE',
+  surfaceContainerLowest: '#F8F4EE',
+  surfaceContainerLow: '#EBE5DC',
+  surfaceContainer: '#E5DDD2',
+  surfaceContainerHigh: '#DDD4C7',
+  surfaceContainerHighest: '#D4C9BA',
+  onSurface: '#2D241C',
+  surfaceVariant: '#F4CFC4',
+  onSurfaceVariant: '#5F4E42',
+  outline: '#8A7768',
+  outlineVariant: '#CFC2B2',
+  inverseSurface: '#2D241C',
+  inverseOnSurface: '#F1EDE7',
   inversePrimary: '#FFB59F',
 };
 
@@ -103,6 +147,33 @@ export const darkColors: LumeColors = {
   inverseSurface: '#E6E2DC',
   inverseOnSurface: '#31302D',
   inversePrimary: '#A33E1E',
+};
+
+export const colorPalettes: Readonly<Record<ResolvedColorScheme, LumeColors>> = {
+  light: lightColors,
+  sepia: sepiaColors,
+  dark: darkColors,
+};
+
+export const highlightPalettes: Readonly<Record<ResolvedColorScheme, HighlightPalette>> = {
+  light: {
+    amber: { fill: '#FCECC9', accent: '#B87414' },
+    terracotta: { fill: '#FBDCD3', accent: '#953414' },
+    olive: { fill: '#E8EED6', accent: '#5A6B2C' },
+    teal: { fill: '#D8EEF2', accent: '#005C71' },
+  },
+  sepia: {
+    amber: { fill: '#F5DFB5', accent: '#9E5E0B' },
+    terracotta: { fill: '#F4CFC4', accent: '#8C3316' },
+    olive: { fill: '#DFDFC2', accent: '#526127' },
+    teal: { fill: '#CEE2E4', accent: '#0C5A6B' },
+  },
+  dark: {
+    amber: { fill: '#3E3019', accent: '#E5A94C' },
+    terracotta: { fill: '#47271E', accent: '#E88B6E' },
+    olive: { fill: '#2F351F', accent: '#A8BD6B' },
+    teal: { fill: '#1B363D', accent: '#6BBFD4' },
+  },
 };
 
 export const spacing = {

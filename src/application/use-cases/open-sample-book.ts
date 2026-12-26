@@ -46,6 +46,14 @@ export class OpenSampleBookUseCase {
       this.deps.sampleBase64,
       this.deps.sampleFileName,
     );
+    const coverUri = metadata.cover
+      ? await this.deps.fileStorage
+          .writeBase64Cover(
+            metadata.cover.base64,
+            `${this.deps.sampleBookId}.${metadata.cover.extension}`,
+          )
+          .catch(() => null)
+      : null;
 
     const book: Book = {
       id: this.deps.sampleBookId,
@@ -53,6 +61,7 @@ export class OpenSampleBookUseCase {
       author: metadata.author,
       fileUri,
       fileName: this.deps.sampleFileName,
+      coverUri,
       progressPercent: 0,
       currentCfi: null,
       currentChapterTitle: null,
